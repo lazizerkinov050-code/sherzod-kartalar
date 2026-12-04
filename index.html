@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f46e5">
+<title>Sherzod Kartalar</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--text:#1c1d29;--mut:#6b6e85;--line:#dfe1ee;--acc:#4f46e5;--ok:#15803d;--no:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#12131c;--card:#1d1f2d;--text:#eef;--mut:#9a9db8;--line:#33364a;--acc:#7c75ff;--ok:#4ade80;--no:#f87171}}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0 16px}h2{font-size:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+button,.file{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer;display:inline-block}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+input,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.mut{color:var(--mut);font-size:14px}
+.big{width:100%;min-height:240px;font-size:28px;margin-bottom:12px;overflow-wrap:anywhere}
+.opt{display:block;width:100%;margin-bottom:8px;text-align:left;overflow-wrap:anywhere}
+.ok{border-color:var(--ok)!important;color:var(--ok)}.no{border-color:var(--no)!important;color:var(--no)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{min-height:70px;overflow-wrap:anywhere}
+.sel{border-color:var(--acc);border-width:3px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const KEY='sherzod-kartalar';
+let sets=[];try{sets=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const app=document.getElementById('app');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(sets))}catch(e){alert("Saqlanmadi: xotira to'lgan yoki yopiq. Zaxira nusxa oling.")}}
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props||{});e.append(...kids.filter(k=>k!=null));return e}
+const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
+const row=(...k)=>el('div',{className:'row'},...k);
+const box=(...k)=>el('div',{className:'box'},...k);
+const p=(t,c='mut')=>el('p',{textContent:t,className:c});
+function screen(title,...k){app.replaceChildren(el('h1',{textContent:title}),...k.filter(Boolean))}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=/[а-яё]/i.test(t)?'ru-RU':'en-US';speechSynthesis.speak(u)}
+
+const READY={'ready-ielts':['IELTS so\'zlari',`significant|muhim, sezilarli|There has been a significant rise in prices.
+increase|oshmoq|The number of students will increase next year.
+decrease|kamaymoq|Sales began to decrease in winter.
+benefit|foyda|One benefit of exercise is better sleep.
+environment|atrof-muhit|We must protect the environment.
+government|hukumat|The government built a new school.
+education|ta'lim|Good education opens many doors.
+research|tadqiqot|Recent research shows that sleep helps memory.
+require|talab qilmoq|Most jobs require basic computer skills.
+improve|yaxshilamoq|Reading every day will improve your vocabulary.
+solution|yechim|We need a solution to this problem.
+pollution|ifloslanish|Air pollution is harmful to health.
+affordable|hamyonbop|The city needs more affordable housing.
+essential|zarur|Clean water is essential for life.
+encourage|rag'batlantirmoq|Parents should encourage children to read.
+consume|iste'mol qilmoq|People consume too much sugar.
+opportunity|imkoniyat|This course is a great opportunity to learn.
+decline|pasayish|The graph shows a sharp decline in 2010.
+individual|shaxs|Every individual has the right to learn.
+reduce|qisqartirmoq|Buses help to reduce traffic.`],'ready-sat':['SAT so\'zlari',`abundant|mo'l-ko'l|The region has abundant sunlight.
+ambiguous|ikki ma'noli|His answer was ambiguous and confused everyone.
+analyze|tahlil qilmoq|Scientists analyze the data carefully.
+coherent|izchil|She gave a clear and coherent explanation.
+contradict|zid kelmoq|The new facts contradict the old theory.
+diminish|kamayib bormoq|His interest began to diminish over time.
+evident|yaqqol|It was evident that he was tired.
+hypothesis|faraz|The experiment supported her hypothesis.
+inevitable|muqarrar|Change is inevitable in any society.
+meticulous|sinchkov|He is meticulous about every detail.
+novel|yangicha|The team proposed a novel approach.
+obsolete|eskirgan|Typewriters are now almost obsolete.
+plausible|ishonarli|That is a plausible explanation.
+profound|chuqur|The book had a profound effect on me.
+reluctant|istamayotgan|She was reluctant to speak in public.
+scrutinize|sinchiklab tekshirmoq|Experts will scrutinize the report.
+substantial|salmoqli|He earned a substantial amount of money.
+undermine|putur yetkazmoq|Lies undermine trust between friends.
+versatile|ko'p qirrali|Cotton is a versatile material.
+advocate|yoqlab chiqmoq|Many doctors advocate regular exercise.`]};
+for(const [id,[name,txt]] of Object.entries(READY)){
+  if(!sets.some(s=>s.id===id))sets.push({id,name,ready:true,cards:txt.split('\n').map(l=>{const [a,b,ex]=l.split('|');return{a,b,ex,known:false}})});
+}
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const wordRe=w=>new RegExp('(?<![\\p{L}])'+reEsc(w)+'(?![\\p{L}])','giu');
+const gap=c=>c.ex.replace(wordRe(c.a),'_____');
+const usable=c=>!!c.ex&&wordRe(c.a).test(c.ex);
+const DAY=864e5,STEPS=[0,1,3,7,14,30];
+function grade(c,ok){c.lvl=ok?Math.min((c.lvl||0)+1,5):0;c.known=ok;c.due=Date.now()+STEPS[c.lvl]*DAY;save()}
+const isDue=c=>(c.due||0)<=Date.now();
+
+function setBox(s){
+  return box(el('b',{textContent:s.name}),p(s.cards.length+' ta karta · yodlangan: '+s.cards.filter(c=>c.known).length),
+    row(btn('Ochish',()=>open(s),'main'),s.ready?null:btn('Tahrirlash',()=>edit(s))));
+}
+function home(){
+  const file=el('input',{type:'file',accept:'.json',hidden:true,onchange:restore});
+  const mine=sets.filter(s=>!s.ready),folders=[...new Set(mine.map(s=>s.folder||''))].sort();
+  screen('Sherzod Kartalar',
+    row(btn("+ Yangi to'plam",()=>edit(),'main'),btn("📚 Tayyor to'plamlar",readyPage),btn("🎮 Yodlaganlarim o'yini",()=>game(mine.flatMap(s=>s.cards),home))),
+    row(btn('Zaxira olish',backup),el('label',{className:'file'},'Zaxirani tiklash',file)),
+    mine.length?null:p("Hali o'z to'plamingiz yo'q. Birinchisini yarating."),
+    ...folders.flatMap(f=>[f?el('h2',{textContent:'📁 '+f}):null,...mine.filter(s=>(s.folder||'')===f).map(setBox)]).filter(Boolean));
+}
+function readyPage(){
+  const r=sets.filter(s=>s.ready);
+  screen("Tayyor to'plamlar",p("Bu so'zlar o'zingiz qo'shgan so'zlarga aralashmaydi."),...r.map(setBox),
+    row(btn("🎮 Shu bo'limdan yodlaganlarim",()=>game(r.flatMap(s=>s.cards),readyPage),'main'),btn('← Orqaga',home)));
+}
+function game(all,back){
+  const known=shuffle(all.filter(c=>c.known));
+  const withEx=known.filter(usable);
+  if(known.length<2)return screen("O'yin",p("Avval kamida 2 ta so'zni yodlang (Kartalarda 'Bildim' ni bosing)."),row(btn('← Orqaga',back)));
+  let score=0,total=0;
+  const pool=[...new Map(all.map(c=>[c.a,c])).values()];
+  function choose(title,list,ask,answer,option,then){
+    let i=0;
+    (function next(){
+      if(i>=list.length)return then();
+      const c=list[i],note=p('','');let done=false;
+      const others=shuffle([...new Set(pool.map(option))].filter(o=>o!==answer(c))).slice(0,3);
+      const cont=btn('Keyingisi',()=>{i++;next()},'main');cont.hidden=true;
+      const opts=shuffle([answer(c),...others]).map(o=>{const b=btn(o,()=>{
+        if(done)return;done=true;const ok=o===answer(c);total++;if(ok)score++;grade(c,ok);
+        b.classList.add(ok?'ok':'no');note.textContent=ok?"To'g'ri!":'Javob: '+answer(c);note.className=ok?'ok':'no';cont.hidden=false;
+      },'opt');return b});
+      screen(title,p((i+1)+' / '+list.length),box(p(ask(c),'')),...opts,note,row(cont,btn('← Chiqish',back)));
+    })();
+  }
+  function finish(){screen('Natija',box(p(score+' / '+total+" to'g'ri",'')),withEx.length<2?p("Gapli bosqichlar uchun gapi bor kamida 2 ta yodlangan so'z kerak."):null,row(btn('Yana',()=>game(all,back),'main'),btn('← Orqaga',back)))}
+  function stage3(){
+    const list=withEx.slice(0,6);let picked=null;
+    const bank=el('div',{className:'row'}),rows=el('div'),info=p("So'zni tanlang, keyin uning gapini bosing");
+    const words=new Map(shuffle(list).map(c=>{const b=btn(c.a,()=>{bank.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));picked=c;b.classList.add('sel')});bank.append(b);return[c,b]}));
+    let left=list.length;const missed=new Set();
+    for(const c of shuffle(list)){
+      const b=btn(gap(c),()=>{
+        if(!picked||b.disabled)return;
+        if(picked.a.toLowerCase()===c.a.toLowerCase()){
+          b.textContent=c.ex;b.classList.add('ok');b.disabled=true;words.get(picked).hidden=true;picked=null;info.textContent="To'g'ri!";
+          total++;if(!missed.has(c))score++;grade(c,!missed.has(c));
+          if(!--left)rows.after(row(btn('Natija',finish,'main')));
+        }else{missed.add(c);info.textContent="Bu gapga mos emas, yana urinib ko'ring."}
+      },'opt');rows.append(b);
+    }
+    screen('3-bosqich: gaplarga ulang',info,bank,rows,row(btn('← Chiqish',back)));
+  }
+  choose("1-bosqich: tarjimasini toping",known.slice(0,8),c=>c.a,c=>c.b,c=>c.b,()=>{
+    if(withEx.length<2)return finish();
+    choose("2-bosqich: gapga mos so'z",withEx.slice(0,8),gap,c=>c.a,c=>c.a,stage3);
+  });
+}
+function mixed(s){
+  const list=shuffle(s.cards).slice(0,15);let i=0,score=0;
+  (function next(){
+    if(i>=list.length)return screen('Natija',box(p(score+' / '+list.length+" to'g'ri",'')),row(btn('Yana',()=>mixed(s),'main'),btn('← Orqaga',()=>open(s))));
+    const c=list[i],note=p('','');let done=false;
+    const cont=btn('Keyingisi',()=>{i++;next()},'main');cont.hidden=true;
+    const check=ok=>{if(done)return;done=true;grade(c,ok);if(ok)score++;note.textContent=ok?"To'g'ri!":'Javob: '+c.a+' = '+c.b;note.className=ok?'ok':'no';cont.hidden=false};
+    const others=shuffle([...new Set(s.cards.map(x=>x.b))].filter(b=>b!==c.b));
+    const type=others.length?Math.random()*3|0:2;
+    let q=c.a,area;
+    if(type===0)area=shuffle([c.b,...others.slice(0,3)]).map(o=>btn(o,()=>check(o===c.b),'opt'));
+    else if(type===1){const shown=Math.random()<.5?c.b:others[0];q=c.a+' = '+shown+' ?';area=[row(btn("To'g'ri",()=>check(shown===c.b)),btn("Noto'g'ri",()=>check(shown!==c.b)))]}
+    else{const inp=el('input',{placeholder:'Tarjimasini yozing',autocomplete:'off'});const go=()=>{if(inp.value.trim())check(norm(inp.value)===norm(c.b))};inp.onkeydown=e=>{if(e.key==='Enter')go()};area=[inp,row(btn('Tekshirish',go))]}
+    screen('Aralash test',p((i+1)+' / '+list.length),box(p(q,'')),...area,note,row(cont,btn('← Orqaga',()=>open(s))));
+  })();
+}
+function sentences(s){
+  const list=s.cards.filter(c=>c.ex);
+  screen('Gaplar',list.length?null:p("Bu to'plamda gap yo'q. Tahrirlashda qator oxiriga | belgisi bilan gap yozing."),
+    ...list.map(c=>box(el('b',{textContent:c.a+' - '+c.b}),p(c.ex,''),row(btn('🔊 Eshitish',()=>speak(c.ex))))),row(btn('← Orqaga',()=>open(s))));
+}
+function edit(s){
+  const name=el('input',{placeholder:"To'plam nomi",value:s?s.name:''});
+  const folder=el('input',{placeholder:'Papka (ixtiyoriy): IELTS, ruscha...',value:s&&s.folder||''});
+  const text=el('textarea',{rows:14,placeholder:'apple - olma | I eat an apple.\nbook - kitob',value:s?s.cards.map(c=>c.a+' - '+c.b+(c.ex?' | '+c.ex:'')).join('\n'):''});
+  screen(s?'Tahrirlash':"Yangi to'plam",name,folder,p("Har qatorga: so'z - tarjima | gap (gap ixtiyoriy; gapda so'z aynan shu shaklda bo'lsin)"),text,
+    row(btn('Saqlash',()=>{
+      const cards=[],bad=[];
+      for(const line of text.value.split('\n').map(x=>x.trim()).filter(Boolean)){
+        const cut=line.indexOf('|'),pair=cut<0?line:line.slice(0,cut).trim(),ex=cut<0?'':line.slice(cut+1).trim();
+        const m=pair.match(/^(.+?)(?:\s+[-–—=]\s+|\t)(.+)$/);
+        if(!m){bad.push(line);continue}
+        const a=m[1].trim(),b=m[2].trim(),old=s&&s.cards.find(c=>c.a===a&&c.b===b);
+        cards.push({...old,a,b,ex,known:!!(old&&old.known)});
+      }
+      if(bad.length)return alert("Bu qatorda chiziqcha topilmadi:\n"+bad.slice(0,5).join('\n'));
+      if(!name.value.trim()||!cards.length)return alert('Nom va kamida bitta karta kiriting.');
+      if(s){s.name=name.value.trim();s.cards=cards}else sets.push(s={id:Date.now(),name:name.value.trim(),cards});
+      s.folder=folder.value.trim();
+      save();open(s);
+    },'main'),btn('Bekor qilish',home),
+    s?btn("O'chirish",()=>{if(confirm("To'plam o'chirilsinmi?")){sets=sets.filter(x=>x!==s);save();home()}},'no'):null));
+}
+function open(s){
+  const due=s.cards.filter(isDue).length;
+  screen(s.name,p(s.cards.length+' ta karta · bugun takrorlash: '+due),
+    row(btn('Kartalar',()=>flash(s),'main'),btn("O'rganish",()=>quiz(s,false),'main'),btn('Test (yozish)',()=>quiz(s,true),'main'),btn('Aralash test',()=>mixed(s),'main'),btn('Moslashtirish',()=>match(s),'main')),
+    row(btn('📝 Gaplar',()=>sentences(s)),btn("🎮 Gap o'yini",()=>game(s.cards,()=>open(s))),btn('← Orqaga',()=>s.ready?readyPage():home())));
+}
+function flash(s){
+  const list=shuffle(s.cards).sort((x,y)=>isDue(y)-isDue(x)||(x.lvl||0)-(y.lvl||0));let i=0,back=false;
+  (function draw(){
+    const c=list[i];
+    const mark=k=>{grade(c,k);i=(i+1)%list.length;back=false;draw()};
+    screen(s.name,p((i+1)+' / '+list.length+' · kartani bosing'),
+      btn(back?c.b:c.a,()=>{back=!back;draw()},'big'),back&&c.ex?box(p(c.ex,'')):null,
+      row(btn('Bilmadim',()=>mark(false),'no'),btn('Bildim',()=>mark(true),'ok'),btn('🔊 Eshitish',()=>speak(c.a)),btn('← Orqaga',()=>open(s))));
+  })();
+}
+const norm=t=>t.toLowerCase().replace(/[ʻʼ’‘`]/g,"'").replace(/\s+/g,' ').trim();
+function quiz(s,typing){
+  const list=shuffle(s.cards).sort((x,y)=>isDue(y)-isDue(x)||(x.lvl||0)-(y.lvl||0)).slice(0,20);let i=0,score=0;
+  (function next(){
+    if(i>=list.length)return screen('Natija',box(p(score+' / '+list.length+" to'g'ri",'')),row(btn('Yana',()=>quiz(s,typing),'main'),btn('← Orqaga',()=>open(s))));
+    const c=list[i],note=p('','');let done=false;
+    const check=ok=>{done=true;grade(c,ok);if(ok)score++;note.textContent=ok?"To'g'ri!":'Javob: '+c.b;note.className=ok?'ok':'no';cont.hidden=false};
+    const cont=btn('Keyingisi',()=>{i++;next()},'main');cont.hidden=true;
+    let area;
+    if(typing){
+      const inp=el('input',{placeholder:'Tarjimasini yozing',autocomplete:'off'});
+      const go=()=>{if(!done&&inp.value.trim())check(norm(inp.value)===norm(c.b))};
+      inp.onkeydown=e=>{if(e.key==='Enter')go()};
+      area=el('div',null,inp,row(btn('Tekshirish',go)));
+    }else{
+      const others=shuffle([...new Set(s.cards.map(x=>x.b))].filter(b=>b!==c.b)).slice(0,3);
+      area=el('div',null,...shuffle([c.b,...others]).map(o=>{const b=btn(o,()=>{if(done)return;b.classList.add(o===c.b?'ok':'no');check(o===c.b)},'opt');return b}));
+    }
+    screen(s.name,p((i+1)+' / '+list.length),box(p(c.a,'')),area,note,row(cont,btn('← Orqaga',()=>open(s))));
+  })();
+}
+function match(s){
+  const pairs=shuffle(s.cards).slice(0,6),start=Date.now();let first=null,left=pairs.length;
+  const tiles=shuffle(pairs.flatMap((c,id)=>[{id,side:0,t:c.a},{id,side:1,t:c.b}]));
+  const grid=el('div',{className:'grid'},...tiles.map(t=>{
+    const b=btn(t.t,()=>{
+      if(!first){first={t,b};b.classList.add('sel');return}
+      if(first.b===b){b.classList.remove('sel');first=null;return}
+      first.b.classList.remove('sel');
+      if(first.t.id===t.id&&first.t.side!==t.side){first.b.style.visibility=b.style.visibility='hidden';if(!--left)info.textContent="Tugadi! Vaqt: "+Math.round((Date.now()-start)/1000)+' soniya'}
+      first=null;
+    });return b}));
+  const info=p('Juftini toping');
+  screen('Moslashtirish',info,grid,el('p'),row(btn('Yana',()=>match(s),'main'),btn('← Orqaga',()=>open(s))));
+}
+function backup(){
+  const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(sets)],{type:'application/json'})),download:'kartalar-zaxira.json'});
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function restore(e){
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(d)||!d.every(s=>typeof s.name==='string'&&Array.isArray(s.cards)))throw 0;
+    for(const s of d){const i=sets.findIndex(x=>x.id===s.id);i<0?sets.push(s):sets[i]=s}
+    save();home();
+  }catch(err){alert("Fayl noto'g'ri.")}
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
+home();
+</script>
+</body>
+</html>
